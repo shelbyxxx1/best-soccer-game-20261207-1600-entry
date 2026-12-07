@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#211e31">
+  <meta name="description" content="Five a side. One kampung. All heart. An original dusk street-football game.">
+  <link rel="icon" href="data:,">
+  <title>SENJA CUP — The night is ours</title>
+  <style>
+    :root { color-scheme: dark; font-family: 'Trebuchet MS', Arial, sans-serif; color: #fff3d6; background: #171b29; }
+    * { box-sizing: border-box; }
+    body { margin: 0; overflow: hidden; }
+    button { font: inherit; cursor: pointer; }
+    button:focus-visible { outline: 3px solid #f9c76e; outline-offset: 4px; }
+    #game-shell { width: 1280px; height: 800px; position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%) scale(var(--scale,1)); transform-origin: center; overflow: hidden; background: #302738; }
+    canvas { position: absolute; inset: 0; width: 1280px; height: 800px; }
+    .brand { position: absolute; top: 24px; left: 38px; display: flex; gap: 12px; align-items: center; pointer-events: none; }
+    .brand-mark { width: 46px; height: 55px; border: 2px solid #ffc178; border-radius: 18px 18px 22px 22px; display: grid; place-items: center; color: #ffc178; font-size: 30px; transform: rotate(-7deg); }
+    h1 { font-family: Impact, 'Arial Narrow', sans-serif; font-size: 36px; letter-spacing: 2px; line-height: 1; font-weight: 900; margin: 0 0 7px; }
+    h1 span { color: #ffad69; }
+    .eyebrow { font-size: 8px; letter-spacing: 1.7px; color: #d4b4a6; font-weight: 700; }
+    #scoreboard { position: absolute; top: 22px; left: 365px; width: 550px; height: 83px; background: #211f2eee; border: 1px solid #dbb08750; border-radius: 12px; box-shadow: 0 8px 25px #15172840; display: grid; grid-template-columns: 1fr 144px 1fr; align-items: center; padding: 12px 17px 17px; }
+    .team { display: flex; align-items: center; gap: 10px; font-size: 12px; line-height: 1.4; font-weight: 900; letter-spacing: .9px; }
+    .team.away { flex-direction: row-reverse; text-align: right; }
+    .crest { width: 29px; height: 34px; flex: 0 0 29px; display: grid; place-items: center; background: #f58a49; border: 2px solid #ffd099; color: #422e39; clip-path: polygon(0 0,100% 0,94% 73%,50% 100%,6% 73%); font-size: 12px; letter-spacing: -1px; }
+    .away .crest { background: #6b4d87; color: #f2ddff; border-color: #bf9fd7; }
+    .team small { display: block; color: #d6b7a2; font-size: 8px; letter-spacing: 1.8px; margin-top: 2px; }
+    .score-line { display: flex; justify-content: center; align-items: center; gap: 18px; font-size: 35px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+    .score-line i { font-size: 17px; font-weight: 400; color: #a48e91; font-style: normal; }
+    #clock { position: absolute; bottom: -11px; left: 229px; width: 92px; height: 24px; line-height: 24px; text-align: center; background: #f6d19b; color: #302737; border-radius: 5px; font-size: 14px; font-weight: 900; letter-spacing: 2px; font-variant-numeric: tabular-nums; }
+    .top-actions { position: absolute; right: 38px; top: 29px; text-align: right; }
+    .top-actions button { color: #f8e2c6; background: #292332b3; border: 1px solid #c5a28d60; border-radius: 6px; padding: 9px 11px; font-size: 9px; letter-spacing: 1px; font-weight: 700; margin-left: 5px; }
+    .top-actions button:hover { background: #534052; }
+    .location { margin-top: 11px; font-size: 9px; letter-spacing: 2px; color: #e2b69c; }
+    .location b { color: #ffbf7b; }
+    #moment { position: absolute; left: 149px; top: 218px; display: flex; align-items: center; gap: 9px; color: #fff0d3; font-size: 10px; font-weight: 900; letter-spacing: 1.6px; text-shadow: 0 1px 4px #171e28; }
+    #moment::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #ffbc6c; box-shadow: 0 0 10px #ffbc6c; }
+    #attack-label { position: absolute; right: 148px; top: 217px; font-size: 10px; letter-spacing: 2px; color: #ffe6ba; font-weight: 700; }
+    #flow-panel { position: absolute; top: 674px; left: 150px; display: flex; align-items: center; gap: 10px; font-size: 10px; font-weight: 900; letter-spacing: 1px; }
+    #flow-pips { display: flex; gap: 4px; }
+    #flow-pips i { width: 24px; height: 6px; background: #ffffff20; border: 1px solid #fce2b02b; border-radius: 2px; }
+    #flow-pips i.lit { background: #ffc476; box-shadow: 0 0 9px #ffb65a40; }
+    #flow-caption { font-size: 9px; color: #ccb9a3; letter-spacing: .8px; font-weight: 400; }
+    .court-tag { position: absolute; top: 675px; right: 149px; font-size: 9px; letter-spacing: 2px; color: #d1bca6; }
+    .bottom-bar { position: absolute; left: 36px; right: 36px; bottom: 22px; height: 66px; border-top: 1px solid #c5a98a35; display: flex; align-items: center; padding-top: 14px; gap: 24px; }
+    .player-card { width: 211px; display: flex; align-items: center; gap: 11px; }
+    #shirt-number { width: 36px; height: 37px; background: #f39351; color: #382c35; border-radius: 8px 8px 12px 12px; display: grid; place-items: center; font-size: 20px; font-weight: 900; border-top: 3px solid #ffc58d; }
+    #active-name { font-size: 12px; letter-spacing: 1.5px; font-weight: 900; }
+    .stamina-meta { display: flex; justify-content: space-between; color: #b5b8af; font-size: 8px; letter-spacing: 1px; margin: 5px 0 4px; width: 149px; }
+    .stamina-track { width: 149px; height: 4px; background: #ffffff1a; border-radius: 4px; overflow: hidden; }
+    #stamina-fill { display: block; width: 100%; height: 100%; background: #a4dab0; }
+    .controls { display: flex; gap: 21px; align-items: center; flex: 1; }
+    .control { font-size: 9px; color: #bcb8b2; white-space: nowrap; }
+    .control strong { display: block; color: #edddc9; font-size: 10px; letter-spacing: .4px; margin-bottom: 6px; }
+    kbd { font-family: inherit; display: inline-block; font-size: 9px; line-height: 19px; min-width: 20px; text-align: center; padding: 0 5px; border: 1px solid #998e814f; background: #ffffff06; border-radius: 4px; color: #eedac0; margin-right: 3px; box-shadow: 0 2px 0 #0a151950; }
+    #crowd-panel { width: 212px; padding-left: 22px; border-left: 1px solid #c5a98a35; }
+    .crowd-heading { font-size: 9px; font-weight: 900; letter-spacing: 1.5px; display: flex; align-items: center; justify-content: space-between; }
+    #crowd-value { color: #ffbc7d; font-size: 10px; }
+    #crowd-bars { height: 17px; display: flex; gap: 3px; align-items: end; margin-top: 7px; }
+    #crowd-bars i { flex: 1; border-radius: 1px; background: #74616d55; height: 9px; }
+    #crowd-bars i:nth-child(3n) { height: 16px; }
+    #crowd-bars i:nth-child(3n + 1) { height: 12px; }
+    #crowd-bars i.lit { background: #f9ad70; box-shadow: 0 0 5px #ff975033; }
+    #banner { position: absolute; pointer-events: none; top: 282px; left: 366px; width: 548px; text-align: center; }
+    #banner[hidden], #result[hidden], #pause-panel[hidden] { display: none; }
+    .goal-kicker { font-size: 11px; font-weight: 900; letter-spacing: 6px; color: #ffeac0; margin-bottom: 3px; }
+    .goal-word { font-family: Impact, 'Arial Narrow', sans-serif; font-size: 91px; font-weight: 900; font-style: italic; letter-spacing: 6px; line-height: 1.1; color: #fff0c4; text-shadow: 0 5px 0 #c86842, 0 9px 35px #2c2439; }
+    #goal-detail { display: inline-block; margin-top: 12px; padding: 8px 17px; background: #282631e8; border: 1px solid #ecc39470; border-radius: 5px; font-size: 11px; letter-spacing: 2px; color: #ffd397; }
+    #result { position: absolute; top: 270px; left: 390px; width: 500px; padding: 26px 36px 27px; text-align: center; background: #242532f5; border: 1px solid #f9d09c90; border-radius: 16px; box-shadow: 0 20px 70px #13192880, inset 0 0 60px #82614512; }
+    .result-eyebrow { color: #f9bb75; font-size: 10px; letter-spacing: 4px; font-weight: 900; }
+    #result h2 { font-family: Impact, 'Arial Narrow', sans-serif; font-size: 47px; letter-spacing: 5px; margin: 8px 0 15px; line-height: 1; }
+    .result-teams { display: flex; justify-content: center; gap: 24px; align-items: center; font-size: 10px; font-weight: 900; letter-spacing: 1px; }
+    .result-teams span { width: 103px; line-height: 1.6; }
+    #result-score { font-size: 48px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    #result-verdict { color: #f8c07f; font-size: 13px; letter-spacing: 2px; margin: 14px 0 7px; font-weight: 900; }
+    .result-note { color: #b9b4ad; font-size: 11px; margin-bottom: 18px; }
+    #play-again { border: 0; border-radius: 6px; background: #f5b273; color: #302733; padding: 12px 27px; font-weight: 900; font-size: 12px; letter-spacing: 1px; box-shadow: 0 3px 0 #ac6d4c; }
+    #play-again:hover { background: #ffd09c; }
+    #pause-panel { position: absolute; top: 340px; left: 440px; width: 400px; padding: 30px; text-align: center; background: #232633f5; border: 1px solid #caa783; border-radius: 12px; }
+    #pause-panel h2 { letter-spacing: 5px; margin: 0 0 12px; }
+    #pause-panel p { font-size: 12px; color: #d0bda6; }
+    #accessibility-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  </style>
+</head>
+<body>
+  <main id="game-shell" aria-label="SENJA CUP street soccer game">
+    <canvas id="pitch" width="1280" height="800" aria-label="Top-down soccer pitch, two goals, ten players and the ball"></canvas>
+    <header class="brand"><div class="brand-mark" aria-hidden="true">✺</div><div><h1>SENJA <span>CUP</span></h1><div class="eyebrow">FIVE A SIDE. ONE KAMPUNG. ALL HEART.</div></div></header>
+    <section id="scoreboard" aria-label="Match scoreboard">
+      <div class="team"><span class="crest">GS</span><div>GARUDA<br>SENJA<small>HOME / YOU</small></div></div>
+      <div class="score-line"><span id="score-home">0</span><i>:</i><span id="score-away">0</span></div>
+      <div class="team away"><span class="crest">MM</span><div>MACAN<br>MALAM<small>AWAY / CPU</small></div></div>
+      <time id="clock">3:00</time>
+    </section>
+    <div class="top-actions"><button id="sound-button" type="button" aria-pressed="true">♪ SOUND ON</button><button id="live-button" type="button">Ⅱ PAUSE</button><div class="location"><b>●</b> SENJA DISTRICT / COURT 07</div></div>
+    <div id="moment">KICK-OFF · YOUR BALL</div><div id="attack-label">GARUDA ATTACKS →</div>
+    <div id="flow-panel"><span id="flow-label">PASS FLOW</span><span id="flow-pips"><i></i><i></i><i></i></span><span id="flow-caption">LINK PASSES. FIND YOUR FINISH.</span></div>
+    <div class="court-tag">DARI GANG, UNTUK BINTANG. ✦</div>
+    <div id="banner" hidden><div class="goal-kicker">THE KAMPUNG GOES WILD</div><div class="goal-word">GOOOAL!</div><div id="goal-detail">GARUDA SENJA · RAKA 7</div></div>
+    <section id="result" aria-label="Full-time result" hidden><div class="result-eyebrow">SENJA CUP / COURT 07</div><h2>FULL TIME</h2><div class="result-teams"><span>GARUDA<br>SENJA</span><strong id="result-score">3 : 2</strong><span>MACAN<br>MALAM</span></div><p id="result-verdict">THE NIGHT IS YOURS.</p><div class="result-note">Good football. Better neighbours.</div><button id="play-again" type="button">PLAY AGAIN ↗</button></section>
+    <section id="pause-panel" hidden><h2>HALF A BREATHER.</h2><p>Press Esc or Resume to get back on the court.</p></section>
+    <footer class="bottom-bar">
+      <div class="player-card"><div id="shirt-number">7</div><div><div id="active-name">RAKA <span>↗</span></div><div class="stamina-meta"><span>STAMINA</span><span id="stamina-value">100%</span></div><div class="stamina-track"><i id="stamina-fill"></i></div></div></div>
+      <div class="controls"><div class="control"><strong><kbd>W A S D</kbd><kbd>↑ ← ↓ →</kbd></strong>MOVE · AUTO-SWITCH</div><div class="control"><strong><kbd>CLICK</kbd> PASS</strong>AIM AT A TEAMMATE</div><div class="control"><strong><kbd>HOLD CLICK</kbd><kbd>SPACE</kbd></strong>CHARGE & RELEASE SHOT</div><div class="control"><strong><kbd>SHIFT</kbd> SPRINT</strong>PRESS TO WIN IT BACK</div></div>
+      <div id="crowd-panel"><div class="crowd-heading"><span>KAMPUNG CROWD</span><span id="crowd-value">38%</span></div><div id="crowd-bars"></div></div>
+    </footer>
+    <div id="accessibility-status" role="status" aria-live="polite">Kick-off. Garuda Senja 0, Macan Malam 0. Three minutes remaining.</div>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
